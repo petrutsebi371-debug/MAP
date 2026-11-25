@@ -106,4 +106,19 @@ public class RepositoryFactory {
                 .orElseThrow(() -> new RepositoryException("Tip de repository nesuportat: " + type))
                 .apply(validator);
     }
+
+    /**
+     * Reads the configured page size from {@code config.properties}.
+     *
+     * @return the configured page size (defaults to 5 if not specified)
+     * @throws RepositoryException if {@code page.size} is not a valid integer
+     */
+    public int getPageSize() {
+        String raw = properties.getProperty("page.size", "5").trim();
+        try {
+            return Integer.parseInt(raw);
+        } catch (NumberFormatException e) {
+            throw new RepositoryException("Proprietatea page.size din config.properties trebuie sa fie un numar intreg!", e);
+        }
+    }
 }

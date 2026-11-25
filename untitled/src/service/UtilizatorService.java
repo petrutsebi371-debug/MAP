@@ -1,7 +1,10 @@
 package service;
 
 import domain.Utilizator;
+import repository.PagingRepository;
 import repository.Repository;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.util.Comparator;
 import java.util.List;
@@ -12,7 +15,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 /**
- * Service managing user operations using Java 8 Streams and Optional.
+ * Service managing user operations using Java 8 Streams, Optional, and pagination.
  */
 public class UtilizatorService {
     private final Repository<Long, Utilizator> userRepository;
@@ -80,6 +83,24 @@ public class UtilizatorService {
                 .sorted(Comparator.comparing(Utilizator::getLastName)
                         .thenComparing(Utilizator::getFirstName))
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Retrieves a single page of users from the underlying {@link PagingRepository}.
+     *
+     * @param pageable the pagination parameters (zero-based page number and page size); must not be null
+     * @return a {@link Page} containing the users on the requested page and the total number of users
+     * @throws IllegalArgumentException if {@code pageable} is null
+     * @throws ServiceException         if the configured repository does not support pagination
+     */
+    public Page<Utilizator> findAllOnPage(Pageable pageable) {
+        if (pageable == null) {
+            throw new IllegalArgumentException("Parametrul pageable nu poate fi null!");
+        }
+        if (userRepository instanceof PagingRepository<Long, Utilizator> pagingRepo) {
+            return pagingRepo.findAllOnPage(pageable);
+        }
+        throw new ServiceException("Paginarea este disponibila doar pentru repository.type=DATABASE!");
     }
 
     /**

@@ -2,6 +2,8 @@ package repository;
 
 import domain.Utilizator;
 import domain.validators.Validator;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -13,9 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * JDBC-based repository for {@link Utilizator} entities backed by a PostgreSQL database.
+ * JDBC-based repository for {@link Utilizator} entities backed by a PostgreSQL database,
+ * supporting SQL-level pagination.
  */
-public class UtilizatorDbRepository implements Repository<Long, Utilizator> {
+public class UtilizatorDbRepository implements PagingRepository<Long, Utilizator> {
     private final Validator<Utilizator> validator;
     private final String url;
     private final String user;
@@ -99,6 +102,53 @@ public class UtilizatorDbRepository implements Repository<Long, Utilizator> {
             return users;
         } catch (SQLException e) {
             throw wrapSqlException("Eroare la incarcarea utilizatorilor din baza de date", e);
+        }
+    }
+
+    /**
+     * Retrieves a single page of users ordered by ID, together with the total user count,
+     * executing both queries on the same database connection.
+     *
+     * @param pageable the pagination parameters (zero-based page number and page size); must not be null
+     * @return a {@link Page} containing the users on the requested page and the total number of users
+     * @throws IllegalArgumentException if {@code pageable} is null
+     * @throws RepositoryException      if a database access error occurs
+     */
+    @Override
+    public Page<Utilizator> findAllOnPage(Pageable pageable) {
+        if (pageable == null) {
+            throw new IllegalArgumentException("Parametrul pageable nu poate fi null!");
+        }
+
+        List<Utilizator> usersOnPage = new ArrayList<>();
+        int totalElements = 0;
+
+        String pageSql = "SELECT id, first_name, last_name FROM users ORDER BY id LIMIT ? OFFSET ?";
+        String countSql = "SELECT COUNT(*) AS total FROM users";
+
+        try (Connection conn = getConnection()) {
+            try (PreparedStatement pagePs = conn.prepareStatement(pageSql)) {
+                pagePs.setInt(1, pageable.getPageSize());
+                pagePs.setInt(2, pageable.getPageNumber() * pageable.getPageSize());
+                try (ResultSet rs = pagePs.executeQuery()) {
+                    while (rs.next()) {
+                        Utilizator u = new Utilizator(rs.getString("first_name"), rs.getString("last_name"));
+                        u.setId(rs.getLong("id"));
+                        usersOnPage.add(u);
+                    }
+                }
+            }
+
+            try (PreparedStatement countPs = conn.prepareStatement(countSql);
+                 ResultSet countRs = countPs.executeQuery()) {
+                if (countRs.next()) {
+                    totalElements = countRs.getInt("total");
+                }
+            }
+
+            return new Page<>(usersOnPage, totalElements);
+        } catch (SQLException e) {
+            throw wrapSqlException("Eroare la incarcarea paginata a utilizatorilor", e);
         }
     }
 

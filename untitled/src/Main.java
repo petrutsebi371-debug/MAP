@@ -29,12 +29,12 @@ public class Main {
             RepositoryFactory factory = new RepositoryFactory();
             Repository<Long, Utilizator> userRepo = factory.createUtilizatorRepository(userValidator);
             Repository<Long, Prietenie> friendshipRepo = factory.createPrietenieRepository(friendshipValidator);
-
+            int pageSize = factory.getPageSize();
             UtilizatorService userService = new UtilizatorService(userRepo);
             PrietenieService friendshipService = new PrietenieService(userRepo, friendshipRepo);
             ComunitatiService communityService = new ComunitatiService(userRepo);
 
-            ConsoleUI ui = new ConsoleUI(userService, friendshipService, communityService);
+            ConsoleUI ui = new ConsoleUI(userService, friendshipService, communityService, pageSize);
             ui.start();
         } catch (RepositoryException e) {
             System.out.println("Eroare la conectarea cu mediul de stocare: " + e.getMessage());
