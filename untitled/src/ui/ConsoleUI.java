@@ -169,7 +169,8 @@ public class ConsoleUI {
     }
 
     /**
-     * Handles interactive page navigation (next, previous, jump to page) for any paginated query.
+     * Handles interactive page navigation (next, previous, jump to page) for any paginated query,
+     * stopping at the first and last available pages.
      *
      * @param title       the header title displayed above each page
      * @param pageFetcher function retrieving a {@link Page} for a given {@link Pageable}
@@ -201,7 +202,11 @@ public class ConsoleUI {
 
             switch (cmd) {
                 case "n":
-                    currentPage++;
+                    if (currentPage + 1 < totalPages) {
+                        currentPage++;
+                    } else {
+                        System.out.println("Esti deja pe ultima pagina!");
+                    }
                     break;
                 case "p":
                     if (currentPage > 0) {
@@ -211,13 +216,18 @@ public class ConsoleUI {
                     }
                     break;
                 case "g":
-                    System.out.print("Numarul paginii (1.." + Math.max(1, totalPages) + "): ");
+                    if (totalPages == 0) {
+                        System.out.println("Nu exista pagini disponibile!");
+                        break;
+                    }
+                    System.out.print("Numarul paginii (1.." + totalPages + "): ");
                     try {
                         int targetPage = Integer.parseInt(scanner.nextLine().trim());
-                        if (targetPage < 1) {
-                            throw new IllegalArgumentException("Numarul paginii trebuie sa fie >= 1!");
+                        if (targetPage < 1 || targetPage > totalPages) {
+                            System.out.println("Eroare: Pagina trebuie sa fie intre 1 si " + totalPages + "!");
+                        } else {
+                            currentPage = targetPage - 1;
                         }
-                        currentPage = targetPage - 1;
                     } catch (NumberFormatException e) {
                         System.out.println("Eroare: Introdu un numar valid de pagina!");
                     }
