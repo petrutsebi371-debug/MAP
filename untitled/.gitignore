@@ -30,4 +30,4 @@ bin/
 .DS_Store
 
 ### Config ###
-src/config.properties
+src/main/resources/config.properties

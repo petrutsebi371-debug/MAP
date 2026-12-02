@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefWidth="360.0" spacing="15.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gui.EditUtilizatorController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+
+    <Label fx:id="labelTitle" text="Detalii Utilizator">
+        <font>
+            <Font name="System Bold" size="16.0" />
+        </font>
+    </Label>
+
+    <GridPane hgap="10.0" vgap="12.0">
+        <columnConstraints>
+            <ColumnConstraints minWidth="80.0" />
+            <ColumnConstraints hgrow="ALWAYS" />
+        </columnConstraints>
+        <rowConstraints>
+            <RowConstraints />
+            <RowConstraints />
+        </rowConstraints>
+
+        <Label text="Prenume:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <TextField fx:id="textFieldFirstName" promptText="Introdu prenumele..." GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+        <Label text="Nume:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+        <TextField fx:id="textFieldLastName" promptText="Introdu numele..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+    </GridPane>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+        <Button onAction="#handleSave" style="-fx-base: #27ae60;" text="Salveaza" textFill="WHITE" />
+        <Button onAction="#handleCancel" text="Anuleaza" />
+    </HBox>
+</VBox>
