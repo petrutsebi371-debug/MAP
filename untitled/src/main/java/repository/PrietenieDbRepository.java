@@ -98,6 +98,10 @@ public class PrietenieDbRepository implements Repository<Long, Prietenie> {
                 if (rs.next()) {
                     Prietenie p = new Prietenie(rs.getLong("id1"), rs.getLong("id2"));
                     p.setId(encodeId(p.getIdUser1(), p.getIdUser2()));
+                    Timestamp ts = rs.getTimestamp("friends_from");
+                    if (ts != null) {
+                        p.setDate(ts.toLocalDateTime());
+                    }
                     return p;
                 }
             }

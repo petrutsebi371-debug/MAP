@@ -23,6 +23,7 @@ import javafx.stage.Stage;
 import repository.RepositoryException;
 import service.CererePrietenieService;
 import service.PrietenieService;
+import service.RaportService;
 import service.ServiceException;
 import service.UtilizatorService;
 import util.paging.Page;
@@ -37,7 +38,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Primary JavaFX controller managing paginated users, paginated friendships, and friend requests.
+ * Primary JavaFX controller managing paginated users, paginated friendships,
+ * friend requests, and navigation to the reports view.
  */
 public class MainController implements Observer<EntityChangeEvent<Utilizator>> {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -94,6 +96,7 @@ public class MainController implements Observer<EntityChangeEvent<Utilizator>> {
     private UtilizatorService userService;
     private PrietenieService friendshipService;
     private CererePrietenieService requestService;
+    private RaportService raportService;
     private int pageSize = 5;
 
     private int currentUserPage = 0;
@@ -153,15 +156,18 @@ public class MainController implements Observer<EntityChangeEvent<Utilizator>> {
      * @param userService       the user service
      * @param friendshipService the friendship service
      * @param requestService    the friend request service
+     * @param raportService     the report service
      * @param pageSize          the configured number of items per page
      */
     public void setServices(UtilizatorService userService,
                             PrietenieService friendshipService,
                             CererePrietenieService requestService,
+                            RaportService raportService,
                             int pageSize) {
         this.userService = userService;
         this.friendshipService = friendshipService;
         this.requestService = requestService;
+        this.raportService = raportService;
         this.pageSize = pageSize;
 
         this.userService.addObserver(this);
@@ -273,6 +279,30 @@ public class MainController implements Observer<EntityChangeEvent<Utilizator>> {
             requestsModel.setAll(requestService.getReceivedRequests(userId));
         } catch (RepositoryException | IllegalArgumentException | ServiceException e) {
             MessageAlert.showErrorMessage(getStage(), e.getMessage());
+        }
+    }
+
+    /**
+     * Opens the on-demand reports window for the currently selected user.
+     */
+    @FXML
+    public void handleOpenRapoarte() {
+        try {
+            FXMLLoader loader = new FXMLLoader(MainController.class.getResource("/gui/rapoarte-view.fxml"));
+            Scene scene = new Scene(loader.load());
+
+            Stage reportStage = new Stage();
+            reportStage.setTitle("Rapoarte Retea de Socializare");
+            reportStage.initModality(Modality.WINDOW_MODAL);
+            reportStage.initOwner(getStage());
+            reportStage.setScene(scene);
+
+            RapoarteController controller = loader.getController();
+            controller.setService(raportService, currentUser);
+
+            reportStage.showAndWait();
+        } catch (IOException e) {
+            MessageAlert.showErrorMessage(getStage(), "Nu s-a putut deschide fereastra de rapoarte: " + e.getMessage());
         }
     }
 

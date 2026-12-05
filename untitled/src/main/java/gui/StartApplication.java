@@ -18,6 +18,7 @@ import repository.RepositoryException;
 import repository.RepositoryFactory;
 import service.CererePrietenieService;
 import service.PrietenieService;
+import service.RaportService;
 import service.UtilizatorService;
 
 import java.io.IOException;
@@ -48,12 +49,13 @@ public class StartApplication extends Application {
             UtilizatorService userService = new UtilizatorService(userRepo);
             PrietenieService friendshipService = new PrietenieService(userRepo, friendshipRepo);
             CererePrietenieService requestService = new CererePrietenieService(userRepo, requestRepo, friendshipService);
+            RaportService raportService = new RaportService(userRepo, friendshipRepo, requestRepo);
 
             FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource("/gui/main-view.fxml"));
             Scene scene = new Scene(loader.load());
 
             MainController controller = loader.getController();
-            controller.setServices(userService, friendshipService, requestService, pageSize);
+            controller.setServices(userService, friendshipService, requestService, raportService, pageSize);
 
             primaryStage.setTitle("Retea de Socializare - JavaFX");
             primaryStage.setScene(scene);

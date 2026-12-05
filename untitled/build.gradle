@@ -18,6 +18,20 @@ javafx {
 
 dependencies {
     implementation 'org.postgresql:postgresql:42.7.7'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.14.2'
+}
+
+compileTestJava {
+    modularity.inferModulePath = false
+}
+
+test {
+    useJUnitPlatform()
+    modularity.inferModulePath = false
 }
 
 application {
